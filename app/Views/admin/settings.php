@@ -184,7 +184,7 @@ $ffOk = !empty($ffmpeg['available']) && !empty($ffmpeg['has_mp3']);
 
         <?php if (!$hasAppKey): ?>
             <div class="adm-alert adm-alert-warning" data-provider-section="http_api"<?= !$isHttpApi ? ' hidden' : '' ?>>
-                <code>APP_KEY</code> is not set in <code>config/env.php</code>. Generate one with <code>php -r "echo bin2hex(random_bytes(32));"</code> before saving an API key.
+                <code>APP_KEY</code> is not set in <code>config/.env</code>. Generate one with <code>php -r "echo bin2hex(random_bytes(32));"</code> before saving an API key.
             </div>
         <?php endif; ?>
 

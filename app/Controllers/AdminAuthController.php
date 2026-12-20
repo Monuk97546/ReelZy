@@ -142,7 +142,7 @@ final class AdminAuthController
                 $token = trim((string) ($_POST['setup_token'] ?? ''));
 
                 if ($requiredToken !== '' && !hash_equals($requiredToken, $token)) {
-                    $error = 'Invalid ADMIN_SETUP_TOKEN. Check your config/env.php file.';
+                    $error = 'Invalid ADMIN_SETUP_TOKEN. Check your config/.env file.';
                 } elseif (!preg_match('/^[A-Za-z0-9_.-]{3,50}$/', $username)) {
                     $error = 'Username must be 3–50 characters and contain only letters, numbers, dots, underscores, or hyphens.';
                 } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {

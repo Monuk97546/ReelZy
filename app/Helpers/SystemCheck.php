@@ -190,7 +190,7 @@ final class SystemCheck
             // Honor explicit admin UI override strictly so typos surface immediately
             $candidates[] = $configuredPath;
         } else {
-            // 1. Optional YTDLP_PATH override in config/env.php (falls back if stale/missing)
+            // 1. Optional YTDLP_PATH override in config/.env (falls back if stale/missing)
             if ($envPath !== '') {
                 $candidates[] = $envPath;
             }
@@ -567,7 +567,7 @@ final class SystemCheck
             [
                 'label'    => 'APP_KEY Encryption Key',
                 'status'   => Crypto::hasKey() ? 'ok' : 'warn',
-                'detail'   => Crypto::hasKey() ? 'Configured in config/env.php' : 'Set a 64-char hex APP_KEY in config/env.php before saving API keys',
+                'detail'   => Crypto::hasKey() ? 'Configured in config/.env' : 'Set a 64-char hex APP_KEY in config/.env before saving API keys',
                 'required' => false,
             ],
         ];

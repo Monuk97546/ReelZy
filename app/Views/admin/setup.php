@@ -63,7 +63,7 @@ $siteName = $settings['site_name'] ?? 'ReelZy';
                 <?php if ($requiresToken): ?>
                     <div class="adm-field">
                         <label for="setup_token">Setup Token (<code>ADMIN_SETUP_TOKEN</code>)</label>
-                        <input type="password" id="setup_token" name="setup_token" required placeholder="From config/env.php">
+                        <input type="password" id="setup_token" name="setup_token" required placeholder="From config/.env">
                     </div>
                 <?php endif; ?>
 

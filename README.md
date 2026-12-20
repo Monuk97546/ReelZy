@@ -80,7 +80,7 @@ ReelZy/
 ├── bin/                   # CLI tools: create-admin.php, cleanup-temp.php, check-requirements.php
 ├── storage/               # temp/, logs/, locks/ (all blocked from web access)
 ├── database/              # database.sql & database-shared-hosting.sql (schema & defaults)
-├── config/                # env.example.php (copy to env.php; no hidden dotfile needed)
+├── config/                # .env.example (copy to config/.env)
 ├── vendor/
 ├── router.php             # Router for PHP built-in localhost server
 ├── .htaccess              # Root Apache config for shared hosting / cPanel
@@ -105,21 +105,19 @@ On **cPanel / phpMyAdmin**:
 
 ### 2. Configure Environment Variables
 
-Copy `config/env.example.php` to `config/env.php` and generate a 64-character hex `APP_KEY`:
+Copy `config/.env.example` to `config/.env` and generate a 64-character hex `APP_KEY`:
 
 ```bash
-cp config/env.example.php config/env.php
+cp config/.env.example config/.env
 php -r "echo bin2hex(random_bytes(32)) . PHP_EOL;"
 ```
 
-Edit `config/env.php` and set the values. This file uses normal PHP array syntax, for example `'DB_HOST' => 'sql123.infinityfree.com'` (not `DB_HOST=...`):
-- `'APP_URL'` — your full domain without trailing slash (e.g. `https://reelzy.yourdomain.com`)
-- `'APP_KEY'` — the generated 64-char hex key (used for AES-256-GCM encryption of API keys and privacy-preserving visitor hashing)
-- `'DB_HOST'`, `'DB_PORT'`, `'DB_DATABASE'`, `'DB_USERNAME'`, `'DB_PASSWORD'`
-- `'ADMIN_PATH'` *(optional, default `rz-manage`)* — custom URL slug for the Admin Panel (the old `/admin` URL returns `404`; not listed in `robots.txt`)
-- `'ADMIN_SETUP_TOKEN'` *(optional)* — if set, protects `/rz-manage/setup.php` before your first admin is created
-
-`config/env.php` is a regular PHP file, so it works on InfinityFree even when the File Manager hides `.env` dotfiles.
+Edit `config/.env` and set:
+- `APP_URL` — your full domain without trailing slash (e.g. `https://reelzy.yourdomain.com`)
+- `APP_KEY` — the generated 64-char hex key (used for AES-256-GCM encryption of API keys and privacy-preserving visitor hashing)
+- `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
+- `ADMIN_PATH` *(optional, default `rz-manage`)* — custom URL slug for the Admin Panel (the old `/admin` URL returns `404`; not listed in `robots.txt`)
+- `ADMIN_SETUP_TOKEN` *(optional)* — if set, protects `/rz-manage/setup.php` before your first admin is created
 
 ### 3. Set Directory Permissions
 
@@ -128,7 +126,7 @@ Ensure the web server user can write to `storage/` and `public/uploads/`:
 ```bash
 chmod -R 750 storage
 chmod -R 755 public/uploads
-chmod 640 config/env.php
+chmod 640 config/.env
 ```
 
 ### 4. Create the First Administrator Account
@@ -191,7 +189,7 @@ By default, ReelZy **bundles `yt-dlp` (v2026.12.12, trimmed to Instagram-only ex
    - **Meta / Instagram Graph API**: Enter your Graph API media edge (defaults to `https://graph.instagram.com/v21.0/me/media`) and your authorized Bearer access token (retrieves Reels owned by the connected Business/Creator account).
    - **Custom Authorized JSON API**: Enter the HTTPS endpoint, method, auth header (`Authorization` or `X-API-Key`), optional prefix (`Bearer`), and any extra headers.
 3. For HTTP APIs with non-standard JSON keys, expand **Advanced** and enter dot-notation paths (e.g. `data.video_url`, `data.items.0.thumbnail`).
-4. If your API proxies MP4/thumbnail files from its own CDN (instead of `cdninstagram.com` / `fbcdn.net`), add its domain suffix to **Additional Trusted Media CDN Hosts** (or `ALLOWED_MEDIA_HOSTS` in `config/env.php`).
+4. If your API proxies MP4/thumbnail files from its own CDN (instead of `cdninstagram.com` / `fbcdn.net`), add its domain suffix to **Additional Trusted Media CDN Hosts** (or `ALLOWED_MEDIA_HOSTS` in `config/.env`).
 5. Click **Save Download Settings**, then click **Test Connection** to verify live status.
 
 > API keys are encrypted at rest with **AES-256-GCM** using `APP_KEY` and are never exposed in frontend JavaScript or echoed back in full to the browser.
@@ -206,7 +204,7 @@ ReelZy detects FFmpeg automatically on `PATH` and common system paths (`/usr/bin
 - **Ubuntu / Debian**: `sudo apt update && sudo apt install -y ffmpeg`
 - **AlmaLinux / Rocky / RHEL**: `sudo dnf install -y epel-release && sudo dnf install -y ffmpeg`
 - **macOS**: `brew install ffmpeg`
-- **Custom path / static binary**: Set `FFMPEG_PATH=/path/to/ffmpeg` in `config/env.php` or enter it in **Admin → Settings → FFmpeg & Storage**.
+- **Custom path / static binary**: Set `FFMPEG_PATH=/path/to/ffmpeg` in `config/.env` or enter it in **Admin → Settings → FFmpeg & Storage**.
 - **Shared hosting restrictions**: If your host disables `proc_open()` or does not include FFmpeg, ReelZy shows a generic availability notice publicly (with full technical diagnostics inside the Admin Panel only).
 
 ---
@@ -215,7 +213,7 @@ ReelZy detects FFmpeg automatically on `PATH` and common system paths (`/usr/bin
 
 ### Option A: Apache VirtualHost (Recommended — `public/` as DocumentRoot)
 
-`public/index.php` automatically dispatches allowlisted admin routes (`/rz-manage` by default, configurable via `ADMIN_PATH` in `config/env.php`; the old `/admin` URL returns `404`) to the separate `ReelZy/admin/` folder, so a separate `Alias` is optional:
+`public/index.php` automatically dispatches allowlisted admin routes (`/rz-manage` by default, configurable via `ADMIN_PATH` in `config/.env`; the old `/admin` URL returns `404`) to the separate `ReelZy/admin/` folder, so a separate `Alias` is optional:
 
 ```apache
 <VirtualHost *:443>
@@ -237,8 +235,8 @@ ReelZy detects FFmpeg automatically on `PATH` and common system paths (`/usr/bin
 1. Upload the **entire contents** of `ReelZy/` directly into `public_html/` or `htdocs/` — including all hidden `.htaccess` files (do **not** wrap them inside an extra `ReelZy/` subfolder, and delete any default host `index2.html` placeholder).
 2. `index.php` stays cleanly inside `public/index.php` (no root `index.php` is required). The root `.htaccess` sets `DirectoryIndex public/index.php`, routes `/` and all public traffic directly into `public/`, maps `/rz-manage/` to `admin/`, and blocks direct HTTP access (`403 Forbidden`) to dotfiles and `app/`, `config/`, `database/`, `storage/`, `bin/`, and `vendor/`.
 3. **Database import**: On hosts that enforce a prefixed database name (such as InfinityFree or cPanel), select your database in phpMyAdmin and import `database/database-shared-hosting.sql` (it omits `CREATE DATABASE` / `USE` to avoid `#1044 Access denied`).
-4. **Environment file**: Open `config/env.php` in your File Manager (it is a regular PHP file, not a hidden dotfile). Set your `'DB_HOST'`, `'DB_DATABASE'`, `'DB_USERNAME'`, `'DB_PASSWORD'`, `'APP_URL'`, and a 64-character hex `'APP_KEY'`. Keep `'SESSION_SECURE' => 'auto'`, `'SESSION_SAMESITE' => 'Lax'`, `'TRUST_PROXY_HEADERS' => 'true'`, `'APP_DEBUG' => 'false'`, and `'X_FRAME_OPTIONS' => 'SAMEORIGIN'` (so sessions work before and after enabling SSL).
-5. **Security check**: Verify that `https://yourdomain.com/config/env.php`, `/storage/logs/`, `/database/database.sql`, and `/router.php` are blocked (normally `403 Forbidden` or the config file's direct-access `404`) and do not expose credentials.
+4. **Environment file**: Edit `config/.env` (enable **Show Hidden Files** in your File Manager if `config/` looks empty). Set your `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `APP_URL`, and a 64-character hex `APP_KEY`. Keep `SESSION_SECURE=auto`, `SESSION_SAMESITE=Lax`, `TRUST_PROXY_HEADERS=true`, `APP_DEBUG=false`, and `X_FRAME_OPTIONS=SAMEORIGIN` (so sessions work before and after enabling SSL).
+5. **Security check**: Verify that `https://yourdomain.com/config/.env`, `/storage/logs/`, `/database/database.sql`, and `/router.php` all return `403 Forbidden`.
 6. Uncomment the HTTPS redirect rules in `.htaccess` once your SSL certificate is active.
 7. *(Note for InfinityFree)*: InfinityFree's client-area Health Check widget scans `htdocs/` specifically for a root `index.php` file, so it may still display a warning badge even when your live site loads cleanly through `htdocs/.htaccess` → `public/index.php`. Always test your live domain directly in the browser.
 

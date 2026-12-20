@@ -68,53 +68,6 @@ final class Env
         self::$loadedPath = $path;
     }
 
-    /**
-     * Load configuration from a PHP file that returns an associative array.
-     * This is the preferred format for hosts whose file manager hides dotfiles.
-     */
-    public static function loadPhp(string $path): void
-    {
-        if (self::$loaded || !is_file($path) || !is_readable($path)) {
-            return;
-        }
-
-        // env.php has its own direct-access guard; allow only trusted loaders.
-        if (!defined('REELZY_CONFIG_LOAD')) {
-            define('REELZY_CONFIG_LOAD', true);
-        }
-
-        try {
-            $values = require $path;
-        } catch (\Throwable) {
-            return;
-        }
-
-        if (!is_array($values)) {
-            return;
-        }
-
-        foreach ($values as $key => $value) {
-            if (!is_string($key) || preg_match('/^[A-Z0-9_]+$/i', $key) !== 1) {
-                continue;
-            }
-            if ($value === null) {
-                $value = '';
-            }
-            if (!is_scalar($value)) {
-                continue;
-            }
-
-            $value = (string) $value;
-            self::$values[$key] = $value;
-            if (getenv($key) === false) {
-                $_ENV[$key] = $value;
-            }
-        }
-
-        self::$loaded = true;
-        self::$loadedPath = $path;
-    }
-
     public static function get(string $key, string $default = ''): string
     {
         $sys = getenv($key);

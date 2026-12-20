@@ -218,7 +218,7 @@ final class AdminSettingsController
             $pairs['api_key'] = '';
         } elseif ($newKey !== '') {
             if (!Crypto::hasKey()) {
-                Response::flash('error', 'Set a 64-character hex APP_KEY in config/env.php before saving API credentials so they can be encrypted at rest.');
+                Response::flash('error', 'Set a 64-character hex APP_KEY in config/.env before saving API credentials so they can be encrypted at rest.');
                 Response::redirect(Security::adminUrl('settings.php?tab=api'));
             }
             $pairs['api_key'] = Crypto::encrypt($newKey);

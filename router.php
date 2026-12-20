@@ -33,21 +33,18 @@ if (preg_match('#(?:^|/)\.#', $uriPath)
     return true;
 }
 
-// Resolve ADMIN_PATH without bootstrapping the full app on static asset hits.
-// Preferred config is config/env.php; legacy .env files remain supported.
+// Resolve configured ADMIN_PATH (env var > config/.env > default) without bootstrapping full app on static asset hits
 $adminSlug = 'rz-manage';
-require_once $root . '/app/Helpers/Env.php';
-$envFile = is_file($root . '/config/env.php')
-    ? $root . '/config/env.php'
-    : (is_file($root . '/config/.env') ? $root . '/config/.env' : (is_file($root . '/.env') ? $root . '/.env' : ''));
-if ($envFile !== '') {
-    if (str_ends_with($envFile, '.php')) {
-        \ReelZy\Helpers\Env::loadPhp($envFile);
-    } else {
-        \ReelZy\Helpers\Env::load($envFile);
+$rawAdminPath = getenv('ADMIN_PATH');
+if ($rawAdminPath === false || $rawAdminPath === '') {
+    $envFile = is_file($root . '/config/.env') ? ($root . '/config/.env') : (is_file($root . '/.env') ? ($root . '/.env') : '');
+    if ($envFile !== '') {
+        $envRaw = @file_get_contents($envFile);
+        if (is_string($envRaw) && preg_match('/^\s*ADMIN_PATH\s*=\s*["\']?([^"\'#\r\n]+)["\']?/m', $envRaw, $am) === 1) {
+            $rawAdminPath = $am[1];
+        }
     }
 }
-$rawAdminPath = \ReelZy\Helpers\Env::get('ADMIN_PATH');
 if (is_string($rawAdminPath) && $rawAdminPath !== '') {
     $cand = strtolower(trim(trim($rawAdminPath), '/'));
     $reserved = [

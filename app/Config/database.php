@@ -34,7 +34,7 @@ final class Database
         // Fail fast with a clear admin diagnosis if placeholder values are still present
         if (self::hasPlaceholder($host, $db, $user, $pass)) {
             self::$failed = true;
-            self::$lastDiagnosis = 'config/env.php still contains placeholder database values (e.g. YOUR_MYSQL_HOST). Replace DB_HOST, DB_DATABASE, DB_USERNAME, and DB_PASSWORD with your real hosting MySQL details.';
+            self::$lastDiagnosis = 'config/.env still contains placeholder database values (e.g. YOUR_MYSQL_HOST). Replace DB_HOST, DB_DATABASE, DB_USERNAME, and DB_PASSWORD with your real hosting MySQL details.';
             throw new \RuntimeException('Database connection error. ' . self::$lastDiagnosis);
         }
 
@@ -75,7 +75,7 @@ final class Database
     public static function diagnosis(?\Throwable $e = null): string
     {
         if (Env::loadedPath() === null && self::hasNoEnvOverride()) {
-            return 'The config/env.php file was not found. Copy config/env.example.php to config/env.php, enter your MySQL credentials, and import database/database-shared-hosting.sql in phpMyAdmin.';
+            return 'The config/.env file was not found. Enable "Show Hidden Files" in your File Manager, copy config/.env.example to config/.env, enter your MySQL credentials, and import database/database-shared-hosting.sql in phpMyAdmin.';
         }
         if (self::$lastDiagnosis !== '') {
             return self::$lastDiagnosis;
@@ -83,7 +83,7 @@ final class Database
         if ($e instanceof PDOException) {
             return self::classifyError($e);
         }
-        return 'Verify DB_HOST, DB_DATABASE, DB_USERNAME, and DB_PASSWORD in config/env.php, then import database/database-shared-hosting.sql (or database/database.sql) in phpMyAdmin.';
+        return 'Verify DB_HOST, DB_DATABASE, DB_USERNAME, and DB_PASSWORD in config/.env, then import database/database-shared-hosting.sql (or database/database.sql) in phpMyAdmin.';
     }
 
     public static function reset(): void
@@ -120,17 +120,17 @@ final class Database
             return 'Connected to MySQL, but the ReelZy tables are missing. Open phpMyAdmin, select your database, and import database/database-shared-hosting.sql.';
         }
         if (str_contains($msg, '[1045]') || str_contains($msg, 'access denied for user')) {
-            return 'MySQL rejected the username or password (error 1045). Double-check DB_USERNAME and DB_PASSWORD in config/env.php.';
+            return 'MySQL rejected the username or password (error 1045). Double-check DB_USERNAME and DB_PASSWORD in config/.env.';
         }
         if (str_contains($msg, '[1044]') || str_contains($msg, 'access denied for') && str_contains($msg, 'database')) {
-            return 'This MySQL user does not have permission on the selected database (error 1044). Verify DB_DATABASE and user privileges in config/env.php.';
+            return 'This MySQL user does not have permission on the selected database (error 1044). Verify DB_DATABASE and user privileges in config/.env.';
         }
         if (str_contains($msg, '[1049]') || str_contains($msg, 'unknown database')) {
-            return 'The database name in config/env.php does not exist (error 1049). Double-check DB_DATABASE (including any hosting prefix).';
+            return 'The database name in config/.env does not exist (error 1049). Double-check DB_DATABASE (including any hosting prefix).';
         }
         if (str_contains($msg, '[2002]') || str_contains($msg, '[2005]') || str_contains($msg, 'name or service not known') || str_contains($msg, 'connection refused') || str_contains($msg, 'timed out')) {
             return 'Could not reach the MySQL server host. On shared hosting (like InfinityFree), DB_HOST is your assigned hostname (e.g. sqlXXX.infinityfree.com), not 127.0.0.1.';
         }
-        return 'Verify DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, and DB_PASSWORD in config/env.php, and ensure database/database-shared-hosting.sql has been imported.';
+        return 'Verify DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, and DB_PASSWORD in config/.env, and ensure database/database-shared-hosting.sql has been imported.';
     }
 }

@@ -1,6 +1,5 @@
 # Sensitive configuration
 /config/.env
-/config/env.php
 .env
 
 # Runtime storage (keep folder structure via .gitkeep and .htaccess)

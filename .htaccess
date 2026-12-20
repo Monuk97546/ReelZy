@@ -34,7 +34,7 @@ DirectoryIndex public/index.php index.php index.html
     RewriteCond %{THE_REQUEST} \s/+(?:.*/)?(?:public/)?admin(?:\.php)?(?:/|\s|\?) [NC]
     RewriteRule ^admin(?:\.php)?(?:/|$) public/index.php [L,NC]
 
-    # Route /rz-manage requests to the separate admin/ directory (keep in sync with ADMIN_PATH in config/env.php)
+    # Route /rz-manage requests to the separate admin/ directory (keep in sync with ADMIN_PATH in config/.env)
     RewriteRule ^rz-manage/?$ admin/index.php [L]
     RewriteRule ^rz-manage/dashboard/?$ admin/index.php [L]
     RewriteRule ^rz-manage/ads/?$ admin/advertisements.php [L]

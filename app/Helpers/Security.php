@@ -17,7 +17,7 @@ final class Security
 
     /**
      * Return the configured admin panel URL prefix (leading slash, lowercase, no trailing slash).
-     * Defaults to '/rz-manage' and can be overridden via ADMIN_PATH in config/env.php.
+     * Defaults to '/rz-manage' and can be overridden via ADMIN_PATH in config/.env.
      */
     public static function adminPath(): string
     {
