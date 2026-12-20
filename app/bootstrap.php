@@ -25,9 +25,13 @@ if (!defined('REELZY_BOOTSTRAPPED')) {
     // Explicit lowercase config/database.php mapping
     require_once REELZY_ROOT . '/app/Config/database.php';
 
-    // Load environment file from config/.env (or fallback .env at project root)
-    if (is_file(REELZY_ROOT . '/config/.env')) {
-        \ReelZy\Helpers\Env::load(REELZY_ROOT . '/config/.env');
+    // Preferred environment file: config/.env.
+    // config/env.php remains a fallback for installations using the PHP format.
+    $envFile = REELZY_ROOT . '/config/.env';
+    if (is_file($envFile)) {
+        \ReelZy\Helpers\Env::load($envFile);
+    } elseif (is_file(REELZY_ROOT . '/config/env.php')) {
+        \ReelZy\Helpers\Env::loadPhp(REELZY_ROOT . '/config/env.php');
     } elseif (is_file(REELZY_ROOT . '/.env')) {
         \ReelZy\Helpers\Env::load(REELZY_ROOT . '/.env');
     }
