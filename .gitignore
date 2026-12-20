@@ -1,0 +1,30 @@
+# Sensitive configuration
+/config/.env
+/config/env.php
+.env
+
+# Runtime storage (keep folder structure via .gitkeep and .htaccess)
+/storage/temp/*
+!/storage/temp/.gitkeep
+!/storage/temp/.htaccess
+
+/storage/logs/*
+!/storage/logs/.gitkeep
+!/storage/logs/.htaccess
+
+/storage/locks/*
+!/storage/locks/.gitkeep
+!/storage/locks/.htaccess
+
+# Uploaded brand assets
+/public/uploads/*
+!/public/uploads/.gitkeep
+!/public/uploads/.htaccess
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
