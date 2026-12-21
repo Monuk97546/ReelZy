@@ -5,6 +5,12 @@
 Options -Indexes
 DirectoryIndex public/index.php index.php index.html
 
+# If mod_rewrite is unavailable but .htaccess is still read, send clean URLs
+# (including /rz-manage/login.php) to the public front controller.
+<IfModule mod_dir.c>
+    FallbackResource /public/index.php
+</IfModule>
+
 # Fallback deny rules even if mod_rewrite is unavailable
 <FilesMatch "(^\.|^router\.php$|^README\.md$|\.(sql|log|bak|env|sh|zip|tar|gz)$)">
     <IfModule mod_authz_core.c>

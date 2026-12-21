@@ -1,6 +1,12 @@
 Options -Indexes
 DirectoryIndex index.php index.html
 
+# Fallback for clean public/admin URLs when mod_rewrite is unavailable.
+# public/index.php still dispatches /rz-manage/* to the admin controllers.
+<IfModule mod_dir.c>
+    FallbackResource /index.php
+</IfModule>
+
 <FilesMatch "^\.">
     <IfModule mod_authz_core.c>
         Require all denied
