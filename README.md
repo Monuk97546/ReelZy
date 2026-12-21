@@ -112,7 +112,7 @@ cp config/.env.example config/.env
 php -r "echo bin2hex(random_bytes(32)) . PHP_EOL;"
 ```
 
-Edit `config/.env` and set the values using `KEY=value` syntax:
+Edit `config/.env` and set the values using `KEY="value"` syntax:
 - `APP_URL` — your full domain without trailing slash (e.g. `https://reelzy.yourdomain.com`)
 - `APP_KEY` — the generated 64-char hex key (used for AES-256-GCM encryption of API keys and privacy-preserving visitor hashing)
 - `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
@@ -173,14 +173,14 @@ TiDB Cloud Starter/Essential **Public** endpoints require TLS; for Dedicated clu
 In `config/.env`, use the TiDB values and enable TLS:
 
 ```dotenv
-DB_HOST=gw-example.aws.tidbcloud.com
-DB_PORT=4000
-DB_DATABASE=app
-DB_USERNAME=u12345.root
-DB_PASSWORD=your-tidb-password
-DB_SSL=true
-DB_SSL_CA=config/ca.pem
-DB_SSL_VERIFY_SERVER_CERT=true
+DB_HOST="gw-example.aws.tidbcloud.com"
+DB_PORT="4000"
+DB_DATABASE="app"
+DB_USERNAME="u12345.root"
+DB_PASSWORD="your-tidb-password"
+DB_SSL="true"
+DB_SSL_CA="config/ca.pem"
+DB_SSL_VERIFY_SERVER_CERT="true"
 ```
 
 Upload the CA certificate downloaded from TiDB as `config/ca.pem` (or use another readable path). `DB_SSL_CA` accepts an absolute path or a path relative to the ReelZy root. If it is left empty, ReelZy tries the server's standard CA bundle. Keep `DB_SSL_VERIFY_SERVER_CERT=true` for certificate verification; disabling it is only a temporary troubleshooting option and does not replace a valid CA configuration.
@@ -258,7 +258,7 @@ ReelZy detects FFmpeg automatically on `PATH` and common system paths (`/usr/bin
 1. Upload the **entire contents** of `ReelZy/` directly into `public_html/` or `htdocs/` — including all hidden `.htaccess` files (do **not** wrap them inside an extra `ReelZy/` subfolder, and delete any default host `index2.html` placeholder).
 2. `index.php` stays cleanly inside `public/index.php` (no root `index.php` is required). The root `.htaccess` sets `DirectoryIndex public/index.php`, routes `/` and all public traffic directly into `public/`, maps `/rz-manage/` to `admin/`, and blocks direct HTTP access (`403 Forbidden`) to dotfiles and `app/`, `config/`, `database/`, `storage/`, `bin/`, and `vendor/`.
 3. **Database import**: On hosts that enforce a prefixed database name (such as InfinityFree or cPanel), select your database in phpMyAdmin and import `database/database-shared-hosting.sql` (it omits `CREATE DATABASE` / `USE` to avoid `#1044 Access denied`).
-4. **Environment file**: Edit `config/.env` (enable **Show Hidden Files** in your File Manager if `config/` looks empty). Set your `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `APP_URL`, and a 64-character hex `APP_KEY`. Keep `SESSION_SECURE=auto`, `SESSION_SAMESITE=Lax`, `TRUST_PROXY_HEADERS=true`, `APP_DEBUG=false`, and `X_FRAME_OPTIONS=SAMEORIGIN` (so sessions work before and after enabling SSL).
+4. **Environment file**: Edit `config/.env` (enable **Show Hidden Files** in your File Manager if `config/` looks empty). Set your `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `APP_URL`, and a 64-character hex `APP_KEY`. Keep `SESSION_SECURE="auto"`, `SESSION_SAMESITE="Lax"`, `TRUST_PROXY_HEADERS="true"`, `APP_DEBUG="false"`, and `X_FRAME_OPTIONS="SAMEORIGIN"` (so sessions work before and after enabling SSL).
 5. **Security check**: Verify that `https://yourdomain.com/config/.env`, `/storage/logs/`, `/database/database.sql`, and `/router.php` all return `403 Forbidden` and do not expose credentials.
 6. Uncomment the HTTPS redirect rules in `.htaccess` once your SSL certificate is active.
 7. *(Note for InfinityFree)*: InfinityFree's client-area Health Check widget scans `htdocs/` specifically for a root `index.php` file, so it may still display a warning badge even when your live site loads cleanly through `htdocs/.htaccess` → `public/index.php`. Always test your live domain directly in the browser.
